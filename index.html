@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTI Azerbaijan - Cyber Threat Intelligence Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
+</head>
+<body class="dark-theme">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+                <span>CTI Azerbaijan</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="nav-item active" data-section="dashboard">
+                    <a href="#"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                </li>
+                <li class="nav-item" data-section="ioc-analysis">
+                    <a href="#"><i class="fas fa-search"></i><span>IOC Analysis</span></a>
+                </li>
+                <li class="nav-item" data-section="api-integrations">
+                    <a href="#"><i class="fas fa-key"></i><span>API Integrations</span></a>
+                </li>
+                <li class="nav-item" data-section="threats">
+                    <a href="#"><i class="fas fa-triangle-exclamation"></i><span>Threats</span></a>
+                </li>
+                <li class="nav-item" data-section="apt-intelligence">
+                    <a href="#"><i class="fas fa-user-secret"></i><span>APT Intelligence</span></a>
+                </li>
+                <li class="nav-item" data-section="malware-intelligence">
+                    <a href="#"><i class="fas fa-bug"></i><span>Malware Intelligence</span></a>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="theme-switcher">
+                <i class="fas fa-moon"></i>
+                <label class="switch">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider"></span>
+                </label>
+                <i class="fas fa-sun"></i>
+            </div>
+            <div class="user-info">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <span class="username">Analyst</span>
+                    <span class="role">SOC Team</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search IOCs, threats, APT groups..." id="globalSearch">
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </button>
+                <button class="export-btn">
+                    <i class="fas fa-download"></i>
+                    <span>Export</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section class="content-section active" id="dashboard">
+            <div class="section-header">
+                <h1>Cyber Threat Intelligence Dashboard</h1>
+                <p>Real-time monitoring of cyber threats targeting Azerbaijan</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card threat">
+                    <div class="stat-icon">
+                        <i class="fas fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Total Threats</h3>
+                        <p class="stat-value" id="totalThreats">1,247</p>
+                        <span class="stat-change positive"><i class="fas fa-arrow-up"></i> 12% from last week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card malicious-ip">
+                    <div class="stat-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Malicious IPs</h3>
+                        <p class="stat-value" id="maliciousIPs">892</p>
+                        <span class="stat-change positive"><i class="fas fa-arrow-up"></i> 8% from last week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card malicious-domain">
+                    <div class="stat-icon">
+                        <i class="fas fa-link"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Malicious Domains</h3>
+                        <p class="stat-value" id="maliciousDomains">534</p>
+                        <span class="stat-change negative"><i class="fas fa-arrow-down"></i> 3% from last week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card malware">
+                    <div class="stat-icon">
+                        <i class="fas fa-virus"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Malware Samples</h3>
+                        <p class="stat-value" id="malwareSamples">2,156</p>
+                        <span class="stat-change positive"><i class="fas fa-arrow-up"></i> 24% from last week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card apt">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-ninja"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Active APT Campaigns</h3>
+                        <p class="stat-value" id="aptCampaigns">7</p>
+                        <span class="stat-change neutral"><i class="fas fa-minus"></i> No change</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map and Live Feed -->
+            <div class="dashboard-grid">
+                <div class="map-container">
+                    <div class="card-header">
+                        <h2><i class="fas fa-map"></i> Live Attack Map</h2>
+                        <span class="live-indicator">
+                            <span class="pulse"></span> LIVE
+                        </span>
+                    </div>
+                    <div id="attackMap" class="interactive-map"></div>
+                </div>
+                
+                <div class="live-feed-container">
+                    <div class="card-header">
+                        <h2><i class="fas fa-rss"></i> Live Attack Feed</h2>
+                        <button class="refresh-btn" id="refreshFeed">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <div class="feed-list" id="liveFeed">
+                        <!-- Feed items will be dynamically added -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-bar"></i> Threat Trends</h2>
+                    </div>
+                    <canvas id="threatTrendsChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-pie"></i> Threat Distribution</h2>
+                    </div>
+                    <canvas id="threatDistributionChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-area"></i> Attack Vectors</h2>
+                    </div>
+                    <canvas id="attackVectorsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Updates -->
+            <div class="recent-updates-container">
+                <div class="card-header">
+                    <h2><i class="fas fa-clock"></i> Recent Threat Intelligence Updates</h2>
+                    <a href="#" class="view-all">View All</a>
+                </div>
+                <div class="updates-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Threat Type</th>
+                                <th>IOC</th>
+                                <th>Severity</th>
+                                <th>Source</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentUpdatesTable">
+                            <!-- Rows will be dynamically added -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- IOC Analysis Section -->
+        <section class="content-section" id="ioc-analysis">
+            <div class="section-header">
+                <h1>IOC Analysis Center</h1>
+                <p>Analyze Indicators of Compromise across multiple intelligence sources</p>
+            </div>
+
+            <div class="ioc-tabs">
+                <button class="ioc-tab active" data-type="ip">
+                    <i class="fas fa-globe"></i> IP Address
+                </button>
+                <button class="ioc-tab" data-type="domain">
+                    <i class="fas fa-link"></i> Domain
+                </button>
+                <button class="ioc-tab" data-type="url">
+                    <i class="fas fa-chain"></i> URL
+                </button>
+                <button class="ioc-tab" data-type="hash">
+                    <i class="fas fa-fingerprint"></i> Hash
+                </button>
+                <button class="ioc-tab" data-type="dns">
+                    <i class="fas fa-server"></i> DNS
+                </button>
+                <button class="ioc-tab" data-type="whois">
+                    <i class="fas fa-id-card"></i> WHOIS
+                </button>
+                <button class="ioc-tab" data-type="ssl">
+                    <i class="fas fa-certificate"></i> SSL Certificate
+                </button>
+                <button class="ioc-tab" data-type="asn">
+                    <i class="fas fa-network-wired"></i> ASN
+                </button>
+                <button class="ioc-tab" data-type="email">
+                    <i class="fas fa-envelope"></i> Email Header
+                </button>
+            </div>
+
+            <div class="ioc-analysis-container">
+                <div class="analysis-input-section">
+                    <div class="input-group">
+                        <input type="text" id="iocInput" placeholder="Enter IP address, domain, URL, or hash...">
+                        <button class="analyze-btn" id="analyzeBtn">
+                            <i class="fas fa-search"></i> Analyze
+                        </button>
+                    </div>
+                    <div class="quick-actions">
+                        <button class="quick-action-btn" data-action="bulk">
+                            <i class="fas fa-file-import"></i> Bulk Analysis
+                        </button>
+                        <button class="quick-action-btn" data-action="history">
+                            <i class="fas fa-history"></i> Analysis History
+                        </button>
+                    </div>
+                </div>
+
+                <div class="analysis-results" id="analysisResults" style="display: none;">
+                    <div class="results-header">
+                        <div class="ioc-info">
+                            <h3 id="resultTitle">8.8.8.8</h3>
+                            <span class="ioc-type" id="resultType">IP Address</span>
+                        </div>
+                        <div class="reputation-score">
+                            <div class="score-circle" id="reputationScore">
+                                <svg viewBox="0 0 36 36">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                    <path class="circle" stroke-dasharray="75, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                </svg>
+                                <span class="score-value" id="scoreValue">75</span>
+                            </div>
+                            <span class="score-label">Reputation Score</span>
+                        </div>
+                    </div>
+
+                    <div class="results-grid">
+                        <div class="result-card">
+                            <h4><i class="fas fa-map-marker-alt"></i> Geolocation</h4>
+                            <div class="result-content" id="geoLocation">
+                                <p><strong>Country:</strong> United States</p>
+                                <p><strong>City:</strong> Mountain View</p>
+                                <p><strong>ISP:</strong> Google LLC</p>
+                                <p><strong>ASN:</strong> AS15169</p>
+                            </div>
+                        </div>
+
+                        <div class="result-card">
+                            <h4><i class="fas fa-shield-alt"></i> Threat Intelligence</h4>
+                            <div class="result-content" id="threatIntel">
+                                <div class="source-result">
+                                    <span class="source">VirusTotal</span>
+                                    <span class="status safe"><i class="fas fa-check"></i> Clean</span>
+                                </div>
+                                <div class="source-result">
+                                    <span class="source">AbuseIPDB</span>
+                                    <span class="status safe"><i class="fas fa-check"></i> Not Reported</span>
+                                </div>
+                                <div class="source-result">
+                                    <span class="source">Shodan</span>
+                                    <span class="status info"><i class="fas fa-info"></i> Public Service</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-card">
+                            <h4><i class="fas fa-link"></i> Related IOCs</h4>
+                            <div class="result-content" id="relatedIOCs">
+                                <div class="related-ioc">
+                                    <span class="ioc-badge ip">142.250.185.46</span>
+                                    <span class="relation">Same ASN</span>
+                                </div>
+                                <div class="related-ioc">
+                                    <span class="ioc-badge ip">142.250.185.78</span>
+                                    <span class="relation">Same Network</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-card full-width">
+                            <h4><i class="fas fa-bullseye"></i> Detection Results</h4>
+                            <div class="result-content" id="detectionResults">
+                                <div class="detection-summary">
+                                    <span class="detected">0</span> / <span class="total">89</span> security vendors flagged this as malicious
+                                </div>
+                                <div class="vendor-results" id="vendorResults">
+                                    <!-- Vendor results will be added dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="action-btn export">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                        <button class="action-btn add-threat">
+                            <i class="fas fa-plus"></i> Add to Watchlist
+                        </button>
+                        <button class="action-btn share">
+                            <i class="fas fa-share-alt"></i> Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- API Integrations Section -->
+        <section class="content-section" id="api-integrations">
+            <div class="section-header">
+                <h1>API Integrations</h1>
+                <p>Manage your threat intelligence API keys and connections</p>
+            </div>
+
+            <div class="api-grid">
+                <div class="api-card" data-service="virustotal">
+                    <div class="api-header">
+                        <div class="api-logo">
+                            <i class="fas fa-shield-virus"></i>
+                        </div>
+                        <h3>VirusTotal</h3>
+                        <span class="status-badge connected"><i class="fas fa-check-circle"></i> Connected</span>
+                    </div>
+                    <p class="api-description">Analyze suspicious files, URLs, domains, and IP addresses</p>
+                    <div class="api-stats">
+                        <span><i class="fas fa-sync"></i> Last sync: 5 min ago</span>
+                        <span><i class="fas fa-chart-line"></i> Requests today: 147</span>
+                    </div>
+                    <div class="api-actions">
+                        <button class="api-btn configure">Configure</button>
+                        <button class="api-btn test">Test Connection</button>
+                        <button class="api-btn delete"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+
+                <div class="api-card" data-service="urlscan">
+                    <div class="api-header">
+                        <div class="api-logo">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <h3>URLScan.io</h3>
+                        <span class="status-badge disconnected"><i class="fas fa-times-circle"></i> Not Configured</span>
+                    </div>
+                    <p class="api-description">Scan and analyze URLs for malicious content</p>
+                    <div class="api-stats">
+                        <span><i class="fas fa-sync"></i> Last sync: Never</span>
+                        <span><i class="fas fa-chart-line"></i> Requests today: 0</span>
+                    </div>
+                    <div class="api-actions">
+                        <button class="api-btn configure">Configure</button>
+                        <button class="api-btn test" disabled>Test Connection</button>
+                        <button class="api-btn delete" disabled><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+
+                <div class="api-card" data-service="malwarebazaar">
+                    <div class="api-header">
+                        <div class="api-logo">
+                            <i class="fas fa-bug"></i>
+                        </div>
+                        <h3>MalwareBazaar</h3>
+                        <span class="status-badge connected"><i class="fas fa-check-circle"></i> Connected</span>
+                    </div>
+                    <p class="api-description">Malware sample repository and analysis</p>
+                    <div class="api-stats">
+                        <span><i class="fas fa-sync"></i> Last sync: 12 min ago</span>
+                        <span><i class="fas fa-chart-line"></i> Requests today: 89</span>
+                    </div>
+                    <div class="api-actions">
+                        <button class="api-btn configure">Configure</button>
+                        <button class="api-btn test">Test Connection</button>
+                        <button class="api-btn delete"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+
+                <div class="api-card" data-service="shodan">
+                    <div class="api-header">
+                        <div class="api-logo">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3>Shodan</h3>
+                        <span class="status-badge disconnected"><i class="fas fa-times-circle"></i> Not Configured</span>
+                    </div>
+                    <p class="api-description">Search engine for Internet-connected devices</p>
+                    <div class="api-stats">
+                        <span><i class="fas fa-sync"></i> Last sync: Never</span>
+                        <span><i class="fas fa-chart-line"></i> Requests today: 0</span>
+                    </div>
+                    <div class="api-actions">
+                        <button class="api-btn configure">Configure</button>
+                        <button class="api-btn test" disabled>Test Connection</button>
+                        <button class="api-btn delete" disabled><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+
+                <div class="api-card" data-service="abuseipdb">
+                    <div class="api-header">
+                        <div class="api-logo">
+                            <i class="fas fa-flag"></i>
+                        </div>
+                        <h3>AbuseIPDB</h3>
+                        <span class="status-badge connected"><i class="fas fa-check-circle"></i> Connected</span>
+                    </div>
+                    <p class="api-description">IP address reputation database</p>
+                    <div class="api-stats">
+                        <span><i class="fas fa-sync"></i> Last sync: 3 min ago</span>
+                        <span><i class="fas fa-chart-line"></i> Requests today: 234</span>
+                    </div>
+                    <div class="api-actions">
+                        <button class="api-btn configure">Configure</button>
+                        <button class="api-btn test">Test Connection</button>
+                        <button class="api-btn delete"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+
+                <div class="api-card" data-service="otx">
+                    <div class="api-header">
+                        <div class="api-logo">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <h3>AlienVault OTX</h3>
+                        <span class="status-badge disconnected"><i class="fas fa-times-circle"></i> Not Configured</span>
+                    </div>
+                    <p class="api-description">Open Threat Exchange community</p>
+                    <div class="api-stats">
+                        <span><i class="fas fa-sync"></i> Last sync: Never</span>
+                        <span><i class="fas fa-chart-line"></i> Requests today: 0</span>
+                    </div>
+                    <div class="api-actions">
+                        <button class="api-btn configure">Configure</button>
+                        <button class="api-btn test" disabled>Test Connection</button>
+                        <button class="api-btn delete" disabled><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+
+                <div class="api-card" data-service="greynoise">
+                    <div class="api-header">
+                        <div class="api-logo">
+                            <i class="fas fa-cloud"></i>
+                        </div>
+                        <h3>GreyNoise</h3>
+                        <span class="status-badge disconnected"><i class="fas fa-times-circle"></i> Not Configured</span>
+                    </div>
+                    <p class="api-description">Internet noise and contextual threat intelligence</p>
+                    <div class="api-stats">
+                        <span><i class="fas fa-sync"></i> Last sync: Never</span>
+                        <span><i class="fas fa-chart-line"></i> Requests today: 0</span>
+                    </div>
+                    <div class="api-actions">
+                        <button class="api-btn configure">Configure</button>
+                        <button class="api-btn test" disabled>Test Connection</button>
+                        <button class="api-btn delete" disabled><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+
+                <div class="api-card" data-service="censys">
+                    <div class="api-header">
+                        <div class="api-logo">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <h3>Censys</h3>
+                        <span class="status-badge disconnected"><i class="fas fa-times-circle"></i> Not Configured</span>
+                    </div>
+                    <p class="api-description">Attack surface management and threat intelligence</p>
+                    <div class="api-stats">
+                        <span><i class="fas fa-sync"></i> Last sync: Never</span>
+                        <span><i class="fas fa-chart-line"></i> Requests today: 0</span>
+                    </div>
+                    <div class="api-actions">
+                        <button class="api-btn configure">Configure</button>
+                        <button class="api-btn test" disabled>Test Connection</button>
+                        <button class="api-btn delete" disabled><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+
+                <div class="api-card" data-service="hybrid">
+                    <div class="api-header">
+                        <div class="api-logo">
+                            <i class="fas fa-flask"></i>
+                        </div>
+                        <h3>Hybrid Analysis</h3>
+                        <span class="status-badge disconnected"><i class="fas fa-times-circle"></i> Not Configured</span>
+                    </div>
+                    <p class="api-description">Automated malware analysis service</p>
+                    <div class="api-stats">
+                        <span><i class="fas fa-sync"></i> Last sync: Never</span>
+                        <span><i class="fas fa-chart-line"></i> Requests today: 0</span>
+                    </div>
+                    <div class="api-actions">
+                        <button class="api-btn configure">Configure</button>
+                        <button class="api-btn test" disabled>Test Connection</button>
+                        <button class="api-btn delete" disabled><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="add-api-btn" id="addApiBtn">
+                <i class="fas fa-plus"></i> Add New Integration
+            </button>
+        </section>
+
+        <!-- Threats Section -->
+        <section class="content-section" id="threats">
+            <div class="section-header">
+                <h1>Threat Database</h1>
+                <p>Comprehensive database of cyber threats targeting Azerbaijan</p>
+            </div>
+
+            <div class="threats-filters">
+                <div class="filter-group">
+                    <select id="threatTypeFilter">
+                        <option value="">All Threat Types</option>
+                        <option value="phishing">Phishing</option>
+                        <option value="malware">Malware</option>
+                        <option value="ransomware">Ransomware</option>
+                        <option value="apt">APT</option>
+                        <option value="botnet">Botnet</option>
+                        <option value="exploit">Exploit</option>
+                    </select>
+                    <select id="severityFilter">
+                        <option value="">All Severities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <select id="dateFilter">
+                        <option value="">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                <div class="search-group">
+                    <input type="text" placeholder="Search threats..." id="threatSearch">
+                    <button class="filter-btn"><i class="fas fa-filter"></i></button>
+                </div>
+            </div>
+
+            <div class="threats-container">
+                <div class="threat-card critical">
+                    <div class="threat-header">
+                        <div class="threat-info">
+                            <h3>Emotet Botnet Campaign</h3>
+                            <span class="threat-type"><i class="fas fa-bot"></i> Botnet</span>
+                        </div>
+                        <span class="severity-badge critical">Critical</span>
+                    </div>
+                    <div class="threat-body">
+                        <div class="threat-details">
+                            <p><strong>Description:</strong> Active Emotet botnet campaign targeting Azerbaijani financial institutions through phishing emails with malicious attachments.</p>
+                            <p><strong>First Seen:</strong> 2024-01-15</p>
+                            <p><strong>Last Seen:</strong> 2024-01-20</p>
+                            <p><strong>Targeted Sectors:</strong> Finance, Government, Energy</p>
+                        </div>
+                        <div class="threat-iocs">
+                            <h4>Associated IOCs</h4>
+                            <div class="ioc-list">
+                                <span class="ioc-tag ip">185.220.101.45</span>
+                                <span class="ioc-tag ip">91.219.236.222</span>
+                                <span class="ioc-tag domain">secure-update[.]com</span>
+                                <span class="ioc-tag domain">banking-verify[.]net</span>
+                                <span class="ioc-tag hash">a1b2c3d4e5f6...</span>
+                            </div>
+                        </div>
+                        <div class="threat-sources">
+                            <h4>Intelligence Sources</h4>
+                            <div class="source-list">
+                                <span class="source-tag">VirusTotal</span>
+                                <span class="source-tag">AbuseIPDB</span>
+                                <span class="source-tag">Internal Honeypot</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="threat-actions">
+                        <button class="threat-action-btn view">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                        <button class="threat-action-btn export">
+                            <i class="fas fa-download"></i> Export IOCs
+                        </button>
+                        <button class="threat-action-btn alert">
+                            <i class="fas fa-bell"></i> Set Alert
+                        </button>
+                    </div>
+                </div>
+
+                <div class="threat-card high">
+                    <div class="threat-header">
+                        <div class="threat-info">
+                            <h3>LockBit Ransomware Variant</h3>
+                            <span class="threat-type"><i class="fas fa-lock"></i> Ransomware</span>
+                        </div>
+                        <span class="severity-badge high">High</span>
+                    </div>
+                    <div class="threat-body">
+                        <div class="threat-details">
+                            <p><strong>Description:</strong> New LockBit 3.0 variant observed targeting Azerbaijani oil and gas sector organizations.</p>
+                            <p><strong>First Seen:</strong> 2024-01-18</p>
+                            <p><strong>Last Seen:</strong> 2024-01-20</p>
+                            <p><strong>Targeted Sectors:</strong> Energy, Oil & Gas</p>
+                        </div>
+                        <div class="threat-iocs">
+                            <h4>Associated IOCs</h4>
+                            <div class="ioc-list">
+                                <span class="ioc-tag ip">45.142.213.100</span>
+                                <span class="ioc-tag domain">lockbit-download[.]xyz</span>
+                                <span class="ioc-tag hash">f7e8d9c0b1a2...</span>
+                                <span class="ioc-tag hash">1a2b3c4d5e6f...</span>
+                            </div>
+                        </div>
+                        <div class="threat-sources">
+                            <h4>Intelligence Sources</h4>
+                            <div class="source-list">
+                                <span class="source-tag">MalwareBazaar</span>
+                                <span class="source-tag">Hybrid Analysis</span>
+                                <span class="source-tag">CISA Alerts</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="threat-actions">
+                        <button class="threat-action-btn view">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                        <button class="threat-action-btn export">
+                            <i class="fas fa-download"></i> Export IOCs
+                        </button>
+                        <button class="threat-action-btn alert">
+                            <i class="fas fa-bell"></i> Set Alert
+                        </button>
+                    </div>
+                </div>
+
+                <div class="threat-card medium">
+                    <div class="threat-header">
+                        <div class="threat-info">
+                            <h3>Phishing Campaign - Gov impersonation</h3>
+                            <span class="threat-type"><i class="fas fa-envelope"></i> Phishing</span>
+                        </div>
+                        <span class="severity-badge medium">Medium</span>
+                    </div>
+                    <div class="threat-body">
+                        <div class="threat-details">
+                            <p><strong>Description:</strong> Phishing emails impersonating Azerbaijani government agencies to steal credentials.</p>
+                            <p><strong>First Seen:</strong> 2024-01-19</p>
+                            <p><strong>Last Seen:</strong> 2024-01-20</p>
+                            <p><strong>Targeted Sectors:</strong> Government, Public Sector</p>
+                        </div>
+                        <div class="threat-iocs">
+                            <h4>Associated IOCs</h4>
+                            <div class="ioc-list">
+                                <span class="ioc-tag ip">194.26.192.77</span>
+                                <span class="ioc-tag domain">gov-az-portal[.]com</span>
+                                <span class="ioc-tag url">hxxps://fake-gov[.]com/login</span>
+                            </div>
+                        </div>
+                        <div class="threat-sources">
+                            <h4>Intelligence Sources</h4>
+                            <div class="source-list">
+                                <span class="source-tag">URLScan.io</span>
+                                <span class="source-tag">PhishTank</span>
+                                <span class="source-tag">User Reports</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="threat-actions">
+                        <button class="threat-action-btn view">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                        <button class="threat-action-btn export">
+                            <i class="fas fa-download"></i> Export IOCs
+                        </button>
+                        <button class="threat-action-btn alert">
+                            <i class="fas fa-bell"></i> Set Alert
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pagination">
+                <button class="page-btn"><i class="fas fa-chevron-left"></i></button>
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <button class="page-btn">...</button>
+                <button class="page-btn">12</button>
+                <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </section>
+
+        <!-- APT Intelligence Section -->
+        <section class="content-section" id="apt-intelligence">
+            <div class="section-header">
+                <h1>APT Intelligence</h1>
+                <p>Advanced Persistent Threat groups targeting Azerbaijan</p>
+            </div>
+
+            <div class="apt-grid">
+                <div class="apt-card">
+                    <div class="apt-header">
+                        <div class="apt-icon">
+                            <i class="fas fa-user-secret"></i>
+                        </div>
+                        <div class="apt-title">
+                            <h3>APT29 (Cozy Bear)</h3>
+                            <span class="apt-alias">aka: The Dukes, NOBELIUM</span>
+                        </div>
+                    </div>
+                    <div class="apt-body">
+                        <p class="apt-description">Russian state-sponsored threat group known for targeting government, diplomatic, and energy sectors. Active in Azerbaijan since 2020.</p>
+                        
+                        <div class="apt-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Origin</span>
+                                <span class="meta-value"><i class="fas fa-flag"></i> Russia</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Motivation</span>
+                                <span class="meta-value">Espionage</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Active Since</span>
+                                <span class="meta-value">2008</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-sectors">
+                            <h4>Targeted Sectors</h4>
+                            <div class="sector-tags">
+                                <span class="sector-tag">Government</span>
+                                <span class="sector-tag">Energy</span>
+                                <span class="sector-tag">Defense</span>
+                                <span class="sector-tag">Diplomatic</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-mitre">
+                            <h4>MITRE ATT&CK Techniques</h4>
+                            <div class="technique-list">
+                                <span class="technique-tag" title="Spearphishing Attachment">T1566.001</span>
+                                <span class="technique-tag" title="PowerShell">T1059.001</span>
+                                <span class="technique-tag" title="Credential Dumping">T1003</span>
+                                <span class="technique-tag" title="Lateral Movement">T1021</span>
+                                <span class="technique-tag" title="Data Exfiltration">T1041</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-malware">
+                            <h4>Associated Malware</h4>
+                            <div class="malware-list">
+                                <span class="malware-tag">WellMess</span>
+                                <span class="malware-tag">WellMail</span>
+                                <span class="malware-tag">SUNBURST</span>
+                                <span class="malware-tag">TEARDROP</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-campaigns">
+                            <h4>Recent Campaigns</h4>
+                            <div class="campaign-item">
+                                <span class="campaign-name">SolarWinds Supply Chain</span>
+                                <span class="campaign-date">2020</span>
+                            </div>
+                            <div class="campaign-item">
+                                <span class="campaign-name">Azerbaijan Diplomatic Targeting</span>
+                                <span class="campaign-date">2023</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="apt-footer">
+                        <button class="apt-btn details">
+                            <i class="fas fa-file-alt"></i> Full Report
+                        </button>
+                        <button class="apt-btn iocs">
+                            <i class="fas fa-bullseye"></i> View IOCs
+                        </button>
+                        <button class="apt-btn mitre">
+                            <i class="fas fa-crosshairs"></i> MITRE Navigator
+                        </button>
+                    </div>
+                </div>
+
+                <div class="apt-card">
+                    <div class="apt-header">
+                        <div class="apt-icon">
+                            <i class="fas fa-user-ninja"></i>
+                        </div>
+                        <div class="apt-title">
+                            <h3>APT33 (Elfin)</h3>
+                            <span class="apt-alias">aka: Holmium, Chrysene</span>
+                        </div>
+                    </div>
+                    <div class="apt-body">
+                        <p class="apt-description">Iranian threat group focused on aerospace, energy, and petrochemical sectors. Known for destructive attacks against Azerbaijani infrastructure.</p>
+                        
+                        <div class="apt-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Origin</span>
+                                <span class="meta-value"><i class="fas fa-flag"></i> Iran</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Motivation</span>
+                                <span class="meta-value">Sabotage/Espionage</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Active Since</span>
+                                <span class="meta-value">2013</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-sectors">
+                            <h4>Targeted Sectors</h4>
+                            <div class="sector-tags">
+                                <span class="sector-tag">Energy</span>
+                                <span class="sector-tag">Oil & Gas</span>
+                                <span class="sector-tag">Aerospace</span>
+                                <span class="sector-tag">Industrial</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-mitre">
+                            <h4>MITRE ATT&CK Techniques</h4>
+                            <div class="technique-list">
+                                <span class="technique-tag" title="Spearphishing Link">T1566.002</span>
+                                <span class="technique-tag" title="Command & Scripting">T1059</span>
+                                <span class="technique-tag" title="Boot or Logon Autostart">T1547</span>
+                                <span class="technique-tag" title="Inhibit System Recovery">T1490</span>
+                                <span class="technique-tag" title="Data Destruction">T1485</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-malware">
+                            <h4>Associated Malware</h4>
+                            <div class="malware-list">
+                                <span class="malware-tag">TURNEDUP</span>
+                                <span class="malware-tag">NANOCORE</span>
+                                <span class="malware-tag">NETWIRE</span>
+                                <span class="malware-tag">SHAPESHIFT</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-campaigns">
+                            <h4>Recent Campaigns</h4>
+                            <div class="campaign-item">
+                                <span class="campaign-name">Middle East Energy Sector</span>
+                                <span class="campaign-date">2022-2023</span>
+                            </div>
+                            <div class="campaign-item">
+                                <span class="campaign-name">Azerbaijan Infrastructure</span>
+                                <span class="campaign-date">2023</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="apt-footer">
+                        <button class="apt-btn details">
+                            <i class="fas fa-file-alt"></i> Full Report
+                        </button>
+                        <button class="apt-btn iocs">
+                            <i class="fas fa-bullseye"></i> View IOCs
+                        </button>
+                        <button class="apt-btn mitre">
+                            <i class="fas fa-crosshairs"></i> MITRE Navigator
+                        </button>
+                    </div>
+                </div>
+
+                <div class="apt-card">
+                    <div class="apt-header">
+                        <div class="apt-icon">
+                            <i class="fas fa-ghost"></i>
+                        </div>
+                        <div class="apt-title">
+                            <h3>APT35 (Charming Kitten)</h3>
+                            <span class="apt-alias">aka: Mint Sandstorm, Phosphorus</span>
+                        </div>
+                    </div>
+                    <div class="apt-body">
+                        <p class="apt-description">Iranian cyber espionage group specializing in social engineering and credential harvesting. Active against Azerbaijani media and human rights organizations.</p>
+                        
+                        <div class="apt-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Origin</span>
+                                <span class="meta-value"><i class="fas fa-flag"></i> Iran</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Motivation</span>
+                                <span class="meta-value">Espionage</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Active Since</span>
+                                <span class="meta-value">2014</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-sectors">
+                            <h4>Targeted Sectors</h4>
+                            <div class="sector-tags">
+                                <span class="sector-tag">Media</span>
+                                <span class="sector-tag">Human Rights</span>
+                                <span class="sector-tag">Journalists</span>
+                                <span class="sector-tag">Activists</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-mitre">
+                            <h4>MITRE ATT&CK Techniques</h4>
+                            <div class="technique-list">
+                                <span class="technique-tag" title="Phishing">T1566</span>
+                                <span class="technique-tag" title="Valid Accounts">T1078</span>
+                                <span class="technique-tag" title="Multi-Factor Authentication">T1111</span>
+                                <span class="technique-tag" title="Input Capture">T1056</span>
+                                <span class="technique-tag" title="Exfiltration Over C2">T1041</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-malware">
+                            <h4>Associated Malware</h4>
+                            <div class="malware-list">
+                                <span class="malware-tag">POWRUNER</span>
+                                <span class="malware-tag">Cobalt Strike</span>
+                                <span class="malware-tag">Custom Web Shells</span>
+                            </div>
+                        </div>
+
+                        <div class="apt-campaigns">
+                            <h4>Recent Campaigns</h4>
+                            <div class="campaign-item">
+                                <span class="campaign-name">LinkedIn Impersonation</span>
+                                <span class="campaign-date">2023</span>
+                            </div>
+                            <div class="campaign-item">
+                                <span class="campaign-name">Fake News Sites</span>
+                                <span class="campaign-date">2022-2023</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="apt-footer">
+                        <button class="apt-btn details">
+                            <i class="fas fa-file-alt"></i> Full Report
+                        </button>
+                        <button class="apt-btn iocs">
+                            <i class="fas fa-bullseye"></i> View IOCs
+                        </button>
+                        <button class="apt-btn mitre">
+                            <i class="fas fa-crosshairs"></i> MITRE Navigator
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Malware Intelligence Section -->
+        <section class="content-section" id="malware-intelligence">
+            <div class="section-header">
+                <h1>Malware Intelligence</h1>
+                <p>Malware families observed targeting Azerbaijan</p>
+            </div>
+
+            <div class="malware-filters">
+                <div class="filter-group">
+                    <select id="malwareTypeFilter">
+                        <option value="">All Types</option>
+                        <option value="trojan">Trojan</option>
+                        <option value="ransomware">Ransomware</option>
+                        <option value="backdoor">Backdoor</option>
+                        <option value="rat">RAT</option>
+                        <option value="loader">Loader</option>
+                        <option value="infostealer">Infostealer</option>
+                    </select>
+                    <select id="platformFilter">
+                        <option value="">All Platforms</option>
+                        <option value="windows">Windows</option>
+                        <option value="linux">Linux</option>
+                        <option value="macos">macOS</option>
+                        <option value="android">Android</option>
+                        <option value="multi">Multi-Platform</option>
+                    </select>
+                </div>
+                <div class="search-group">
+                    <input type="text" placeholder="Search malware..." id="malwareSearch">
+                    <button class="filter-btn"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+
+            <div class="malware-grid">
+                <div class="malware-card">
+                    <div class="malware-header">
+                        <div class="malware-icon">
+                            <i class="fas fa-virus"></i>
+                        </div>
+                        <div class="malware-title">
+                            <h3>Emotet</h3>
+                            <span class="malware-type">Trojan / Loader</span>
+                        </div>
+                        <span class="threat-level critical">Critical</span>
+                    </div>
+                    <div class="malware-body">
+                        <p class="malware-description">Modular banking trojan that serves as a dropper for other malware families. Frequently observed in campaigns targeting Azerbaijani organizations.</p>
+                        
+                        <div class="malware-info">
+                            <div class="info-row">
+                                <span class="info-label">Platform:</span>
+                                <span class="info-value">Windows</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">First Observed:</span>
+                                <span class="info-value">2014</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Last Activity:</span>
+                                <span class="info-value">January 2024</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Associated APT:</span>
+                                <span class="info-value">Multiple</span>
+                            </div>
+                        </div>
+
+                        <div class="malware-hashes">
+                            <h4>Sample Hashes</h4>
+                            <div class="hash-list">
+                                <div class="hash-item">
+                                    <span class="hash-type">SHA256</span>
+                                    <code>7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8</code>
+                                </div>
+                                <div class="hash-item">
+                                    <span class="hash-type">MD5</span>
+                                    <code>a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6</code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="malware-c2">
+                            <h4>C2 Infrastructure</h4>
+                            <div class="c2-list">
+                                <span class="c2-item">185.220.101[.]45</span>
+                                <span class="c2-item">91.219.236[.]222</span>
+                                <span class="c2-item">secure-update[.]com</span>
+                            </div>
+                        </div>
+
+                        <div class="malware-capabilities">
+                            <h4>Capabilities</h4>
+                            <div class="capability-tags">
+                                <span class="capability-tag">Credential Theft</span>
+                                <span class="capability-tag">Email Harvesting</span>
+                                <span class="capability-tag">Lateral Movement</span>
+                                <span class="capability-tag">Persistence</span>
+                                <span class="capability-tag">Evasion</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="malware-footer">
+                        <button class="malware-btn analyze">
+                            <i class="fas fa-microscope"></i> Analyze Sample
+                        </button>
+                        <button class="malware-btn yara">
+                            <i class="fas fa-code"></i> YARA Rules
+                        </button>
+                        <button class="malware-btn sigma">
+                            <i class="fas fa-file-shield"></i> Sigma Rules
+                        </button>
+                        <button class="malware-btn report">
+                            <i class="fas fa-file-pdf"></i> Full Report
+                        </button>
+                    </div>
+                </div>
+
+                <div class="malware-card">
+                    <div class="malware-header">
+                        <div class="malware-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <div class="malware-title">
+                            <h3>LockBit 3.0</h3>
+                            <span class="malware-type">Ransomware</span>
+                        </div>
+                        <span class="threat-level critical">Critical</span>
+                    </div>
+                    <div class="malware-body">
+                        <p class="malware-description">Advanced ransomware-as-a-service (RaaS) operation targeting enterprises worldwide. Recent variants specifically targeting Azerbaijani energy sector.</p>
+                        
+                        <div class="malware-info">
+                            <div class="info-row">
+                                <span class="info-label">Platform:</span>
+                                <span class="info-value">Windows, Linux</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">First Observed:</span>
+                                <span class="info-value">2019</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Last Activity:</span>
+                                <span class="info-value">January 2024</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Associated APT:</span>
+                                <span class="info-value">LockBit Gang</span>
+                            </div>
+                        </div>
+
+                        <div class="malware-hashes">
+                            <h4>Sample Hashes</h4>
+                            <div class="hash-list">
+                                <div class="hash-item">
+                                    <span class="hash-type">SHA256</span>
+                                    <code>f7e8d9c0b1a2f3e4d5c6b7a8f9e0d1c2b3a4f5e6d7c8b9a0f1e2d3c4b5a6f7e8</code>
+                                </div>
+                                <div class="hash-item">
+                                    <span class="hash-type">MD5</span>
+                                    <code>f1e2d3c4b5a6f7e8d9c0b1a2f3e4d5c6</code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="malware-c2">
+                            <h4>C2 Infrastructure</h4>
+                            <div class="c2-list">
+                                <span class="c2-item">45.142.213[.]100</span>
+                                <span class="c2-item">lockbit-download[.]xyz</span>
+                                <span class="c2-item">lockbitapt[.]onion</span>
+                            </div>
+                        </div>
+
+                        <div class="malware-capabilities">
+                            <h4>Capabilities</h4>
+                            <div class="capability-tags">
+                                <span class="capability-tag">File Encryption</span>
+                                <span class="capability-tag">Shadow Copy Deletion</span>
+                                <span class="capability-tag">Network Propagation</span>
+                                <span class="capability-tag">Data Exfiltration</span>
+                                <span class="capability-tag">Anti-Analysis</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="malware-footer">
+                        <button class="malware-btn analyze">
+                            <i class="fas fa-microscope"></i> Analyze Sample
+                        </button>
+                        <button class="malware-btn yara">
+                            <i class="fas fa-code"></i> YARA Rules
+                        </button>
+                        <button class="malware-btn sigma">
+                            <i class="fas fa-file-shield"></i> Sigma Rules
+                        </button>
+                        <button class="malware-btn report">
+                            <i class="fas fa-file-pdf"></i> Full Report
+                        </button>
+                    </div>
+                </div>
+
+                <div class="malware-card">
+                    <div class="malware-header">
+                        <div class="malware-icon">
+                            <i class="fas fa-spider"></i>
+                        </div>
+                        <div class="malware-title">
+                            <h3>Agent Tesla</h3>
+                            <span class="malware-type">RAT / Infostealer</span>
+                        </div>
+                        <span class="threat-level high">High</span>
+                    </div>
+                    <div class="malware-body">
+                        <p class="malware-description">Remote Access Trojan designed to steal sensitive information including credentials, keystrokes, and screenshots. Commonly delivered via phishing campaigns.</p>
+                        
+                        <div class="malware-info">
+                            <div class="info-row">
+                                <span class="info-label">Platform:</span>
+                                <span class="info-value">Windows</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">First Observed:</span>
+                                <span class="info-value">2014</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Last Activity:</span>
+                                <span class="info-value">January 2024</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Associated APT:</span>
+                                <span class="info-value">Multiple</span>
+                            </div>
+                        </div>
+
+                        <div class="malware-hashes">
+                            <h4>Sample Hashes</h4>
+                            <div class="hash-list">
+                                <div class="hash-item">
+                                    <span class="hash-type">SHA256</span>
+                                    <code>1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b</code>
+                                </div>
+                                <div class="hash-item">
+                                    <span class="hash-type">MD5</span>
+                                    <code>1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d</code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="malware-c2">
+                            <h4>C2 Infrastructure</h4>
+                            <div class="c2-list">
+                                <span class="c2-item">194.26.192[.]77</span>
+                                <span class="c2-item">update-service[.]net</span>
+                            </div>
+                        </div>
+
+                        <div class="malware-capabilities">
+                            <h4>Capabilities</h4>
+                            <div class="capability-tags">
+                                <span class="capability-tag">Keylogging</span>
+                                <span class="capability-tag">Screen Capture</span>
+                                <span class="capability-tag">Credential Theft</span>
+                                <span class="capability-tag">Remote Control</span>
+                                <span class="capability-tag">File Management</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="malware-footer">
+                        <button class="malware-btn analyze">
+                            <i class="fas fa-microscope"></i> Analyze Sample
+                        </button>
+                        <button class="malware-btn yara">
+                            <i class="fas fa-code"></i> YARA Rules
+                        </button>
+                        <button class="malware-btn sigma">
+                            <i class="fas fa-file-shield"></i> Sigma Rules
+                        </button>
+                        <button class="malware-btn report">
+                            <i class="fas fa-file-pdf"></i> Full Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for API Configuration -->
+    <div class="modal" id="apiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Configure API Integration</h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="apiConfigForm">
+                    <div class="form-group">
+                        <label for="apiService">Service</label>
+                        <select id="apiService" required>
+                            <option value="">Select a service...</option>
+                            <option value="virustotal">VirusTotal</option>
+                            <option value="urlscan">URLScan.io</option>
+                            <option value="malwarebazaar">MalwareBazaar</option>
+                            <option value="shodan">Shodan</option>
+                            <option value="abuseipdb">AbuseIPDB</option>
+                            <option value="otx">AlienVault OTX</option>
+                            <option value="greynoise">GreyNoise</option>
+                            <option value="censys">Censys</option>
+                            <option value="hybrid">Hybrid Analysis</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="apiKey">API Key</label>
+                        <input type="password" id="apiKey" placeholder="Enter your API key" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="apiSecret">API Secret (if required)</label>
+                        <input type="password" id="apiSecret" placeholder="Enter your API secret">
+                    </div>
+                    <div class="form-group">
+                        <label for="apiEndpoint">Custom Endpoint (optional)</label>
+                        <input type="url" id="apiEndpoint" placeholder="https://api.example.com">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveApiBtn">Save Configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notificationPanel">
+        <div class="notification-header">
+            <h3>Notifications</h3>
+            <button class="clear-all" id="clearNotifications">Clear All</button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            <div class="notification-item critical">
+                <div class="notification-icon">
+                    <i class="fas fa-triangle-exclamation"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>Critical Threat Detected</h4>
+                    <p>New Emotet campaign targeting Azerbaijani banks</p>
+                    <span class="notification-time">5 minutes ago</span>
+                </div>
+            </div>
+            <div class="notification-item high">
+                <div class="notification-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>IOC Match Found</h4>
+                    <p>Malicious IP detected in network traffic</p>
+                    <span class="notification-time">15 minutes ago</span>
+                </div>
+            </div>
+            <div class="notification-item medium">
+                <div class="notification-icon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>Intelligence Update</h4>
+                    <p>New APT indicators added to database</p>
+                    <span class="notification-time">1 hour ago</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
